@@ -7,50 +7,67 @@ load_dotenv(BASE_DIR / ".env")
 
 
 class Config:
-    SECRET_KEY = os.getenv("FLASK_SECRET_KEY", os.urandom(24).hex())
+    """Application configuration loaded from environment variables."""
+
     BASE_DIR = BASE_DIR
-    DATA_DIR = Path(os.getenv("DATA_DOWNLOAD_DIRECTORY", str(BASE_DIR / "data")))
-    BOUNDARIES_DIR = DATA_DIR / "boundaries"
-    SATELLITE_DIR = DATA_DIR / "satellite"
-    MANGROVE_EXTENT_DIR = DATA_DIR / "mangrove_extent"
-    LANDCOVER_DIR = DATA_DIR / "landcover"
-    ENVIRONMENTAL_DIR = DATA_DIR / "environmental"
-    PROCESSED_DIR = DATA_DIR / "processed"
-    METADATA_DIR = DATA_DIR / "metadata"
-    STATIC_MAPS_DIR = BASE_DIR / "static" / "maps"
-    PROCESSED_LAYERS_DIR = STATIC_MAPS_DIR / "processed_layers"
-    THUMBNAILS_DIR = STATIC_MAPS_DIR / "thumbnails"
-    DB_PATH = DATA_DIR / "mangrove_monitoring.db"
+    APP_NAME = "Smart Mangrove Monitoring"
+    APP_SUBTITLE = "Protect • Monitor • Restore"
+    SECRET_KEY = os.getenv("SECRET_KEY", os.urandom(32).hex())
+    PORT = int(os.getenv("PORT", "3000"))
+    HOST = os.getenv("HOST", "0.0.0.0")
+    DEBUG = os.getenv("FLASK_DEBUG", "false").lower() == "true"
 
-    COPERNICUS_CLIENT_ID = os.getenv("COPERNICUS_CLIENT_ID", "")
-    COPERNICUS_CLIENT_SECRET = os.getenv("COPERNICUS_CLIENT_SECRET", "")
-    COPERNICUS_TOKEN_URL = os.getenv(
-        "COPERNICUS_TOKEN_URL",
-        "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token",
+    DATA_DIR = BASE_DIR / "data"
+    REPORTS_DIR = BASE_DIR / "reports"
+    GENERATED_IMG_DIR = BASE_DIR / "static" / "images" / "generated"
+    DATABASE_PATH = Path(os.getenv("DATABASE_PATH", str(DATA_DIR / "mangrove.db")))
+
+    # Thane Creek, Maharashtra, India study area bounding box (WGS84)
+    STUDY_AREA_NAME = "Thane Creek, Maharashtra, India"
+    THANE_CREEK_BBOX = (72.920, 19.015, 73.035, 19.215)  # (min_lon, min_lat, max_lon, max_lat)
+    MAP_CENTER = (19.115, 72.978)
+    MAP_ZOOM = 12
+
+    # Real Dataset Endpoints
+    SENTINEL_STAC_URL = os.getenv(
+        "SENTINEL_STAC_URL",
+        "https://earth-search.aws.element84.com/v1/search",
     )
-    COPERNICUS_CATALOGUE_URL = os.getenv(
-        "COPERNICUS_CATALOGUE_URL",
-        "https://catalogue.dataspace.copernicus.eu/stac/search",
+    ESA_WORLDCOVER_2021_COG = os.getenv(
+        "ESA_WORLDCOVER_2021_COG",
+        "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N18E072_Map.tif",
     )
-    PLANETARY_COMPUTER_STAC_URL = "https://planetarycomputer.microsoft.com/api/stac/v1/search"
-    PLANETARY_COMPUTER_DATA_URL = "https://planetarycomputer.microsoft.com/api/data/v1"
+    ESA_WORLDCOVER_2020_COG = os.getenv(
+        "ESA_WORLDCOVER_2020_COG",
+        "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v100/2020/map/ESA_WorldCover_10m_2020_v100_N18E072_Map.tif",
+    )
+    GMW_API_URL = os.getenv(
+        "GMW_API_URL",
+        "https://api.globalmangrovewatch.org/v2/locations",
+    )
+    GMW_ZENODO_URL = os.getenv(
+        "GMW_ZENODO_URL",
+        "https://zenodo.org/api/records/6894273",
+    )
+    NASA_CMR_URL = os.getenv(
+        "NASA_CMR_URL",
+        "https://cmr.earthdata.nasa.gov/search/collections.json",
+    )
+    NASA_POWER_URL = os.getenv(
+        "NASA_POWER_URL",
+        "https://power.larc.nasa.gov/api/temporal/daily/point",
+    )
+    OPEN_METEO_WEATHER_URL = os.getenv(
+        "OPEN_METEO_WEATHER_URL",
+        "https://api.open-meteo.com/v1/forecast",
+    )
+    OPEN_METEO_MARINE_URL = os.getenv(
+        "OPEN_METEO_MARINE_URL",
+        "https://marine-api.open-meteo.com/v1/marine",
+    )
 
-    # Official Thane Creek Study Corridor (Maharashtra, India)
-    THANE_CREEK_BBOX = (72.915, 19.015, 73.045, 19.215)
-    THANE_CREEK_CENTER = (19.115, 72.978)
-
-    @classmethod
-    def ensure_directories(cls):
-        for d in [
-            cls.DATA_DIR,
-            cls.BOUNDARIES_DIR,
-            cls.SATELLITE_DIR,
-            cls.MANGROVE_EXTENT_DIR,
-            cls.LANDCOVER_DIR,
-            cls.ENVIRONMENTAL_DIR,
-            cls.PROCESSED_DIR,
-            cls.METADATA_DIR,
-            cls.PROCESSED_LAYERS_DIR,
-            cls.THUMBNAILS_DIR,
-        ]:
-            d.mkdir(parents=True, exist_ok=True)
+    # Processing parameters
+    NDVI_MANGROVE_THRESHOLD = float(os.getenv("NDVI_MANGROVE_THRESHOLD", "0.34"))
+    NDVI_CHANGE_THRESHOLD = float(os.getenv("NDVI_CHANGE_THRESHOLD", "0.10"))
+    ALERT_LOSS_THRESHOLD_KM2 = float(os.getenv("ALERT_LOSS_THRESHOLD_KM2", "0.10"))
+    REQUEST_TIMEOUT = int(os.getenv("REQUEST_TIMEOUT", "15"))

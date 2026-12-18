@@ -1,69 +1,46 @@
 # Smart Mangrove Ecosystem Monitoring and Coastal Protection System
 
-Native **Python Flask + HTML5 + CSS3 + Vanilla JavaScript + SQLite** GIS platform monitoring mangrove ecosystems in **Thane Creek, Maharashtra, India** using real Sentinel-2 L2A satellite reflectance, ESA WorldCover 10m land cover, OpenStreetMap Thane Creek Flamingo Sanctuary boundaries, and Open-Meteo coastal/meteorological telemetry.
+A Python Flask + SQLite geospatial monitoring platform for **Thane Creek, Maharashtra, India**, processing real satellite imagery and environmental datasets.
 
-## Project Structure
+## Tech Stack
+- **Backend**: Python 3, Flask, SQLite
+- **Geospatial & Reporting**: Rasterio, PyProj, NumPy, Pillow, ReportLab, Requests
+- **Frontend**: HTML5, CSS3, Vanilla JavaScript, Leaflet.js (Esri World Imagery), Chart.js
 
-```text
-smart_mangrove_monitoring/
-├── app.py
-├── config.py
-├── requirements.txt
-├── database/
-├── routes/
-├── services/
-├── utils/
-├── templates/
-│   ├── base.html
-│   ├── dashboard.html
-│   ├── change_detection.html
-│   ├── vulnerability_map.html
-│   ├── alerts_verification.html
-│   └── components/
-│       ├── navbar.html
-│       └── trend_chart.html
-├── static/
-│   ├── css/style.css
-│   ├── js/
-│   ├── images/
-│   └── maps/
-├── data/
-│   ├── mangrove_monitoring.db
-│   ├── boundaries/
-│   ├── landcover/
-│   └── satellite/
-└── tests/
+## Real Data Sources
+- **Copernicus Sentinel-2 L2A** (Element84 Earth Search STAC & Cloud-Optimized GeoTIFFs: Red, Green, Blue, NIR, SCL)
+- **ESA WorldCover 10m v200/v100** (AWS Open Data tile `N18E072`)
+- **NASA Earthdata** (CMR Granule Catalog & NASA POWER Daily Climatology)
+- **Open-Meteo Marine & Atmospheric API** (Live coastal temperature, rainfall, wave height, sea level height)
+- **Global Mangrove Watch (v3.0)** (Probed live; displays `Data Unavailable` when live API is unreachable)
+
+## Setup & Installation
+
+### 1. Create a Virtual Environment
+```bash
+cd smart_mangrove_monitoring
+python3 -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
 ```
 
-## Windows Installation & Execution
+### 2. Install Dependencies
+```bash
+pip install -r requirements.txt
+```
 
-1. Extract or open the `smart_mangrove_monitoring` folder in Command Prompt / PowerShell:
-   ```cmd
-   cd smart_mangrove_monitoring
-   ```
-2. Create and activate a Python virtual environment:
-   ```cmd
-   python -m venv venv
-   venv\Scripts\activate
-   ```
-3. Install Python dependencies:
-   ```cmd
-   pip install -r requirements.txt
-   ```
-4. Configure environment variables:
-   - Copy `.env.example` to `.env` and set `FLASK_SECRET_KEY`.
-   - Public Planetary Computer STAC & Copernicus STAC search work without credentials; optional Copernicus OAuth downloads can use `COPERNICUS_CLIENT_ID` and `COPERNICUS_CLIENT_SECRET`.
-5. Initialize / verify the SQLite database (already pre-populated with real Thane Creek observations):
-   ```cmd
-   python -c "from database.db import init_db; init_db()"
-   ```
-6. Run the Flask server:
-   ```cmd
-   python app.py
-   ```
-7. Open `http://127.0.0.1:5000` in your browser.
+### 3. Configure `.env`
+```bash
+cp .env.example .env
+# Edit .env to set SECRET_KEY and PORT (default 3000)
+```
 
-8. Optional test suite:
-   ```cmd
-   pytest
-   ```
+### 4. Initialize Database & Process Real Satellite Data
+```bash
+python3 -c "from services.bootstrap import ensure_initialized; ensure_initialized(process_all_years=True)"
+```
+
+### 5. Run the Flask Server
+```bash
+python3 app.py
+```
+Open `http://localhost:3000` in your browser.
