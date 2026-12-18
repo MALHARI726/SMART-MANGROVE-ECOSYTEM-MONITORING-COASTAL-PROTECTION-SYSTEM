@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% block title %}Change Detection — Smart Mangrove Monitoring{% endblock %}
+
+{% block content %}
+<section class="page-intro">
+  <div class="page-intro-icon icon-mint" aria-hidden="true">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+  </div>
+  <div>
+    <h1>Change Detection</h1>
+    <p>Track mangrove loss and gain over time using Copernicus Sentinel-2 reference baselines.</p>
+  </div>
+</section>
+
+<!-- Period Selector & Actions Toolbar -->
+<section class="toolbar-card">
+  <div class="toolbar-left">
+    <span class="toolbar-label">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>Time Period:</span>
+    </span>
+    <select id="startDateSelect" class="select-control mono" aria-label="Start baseline date">
+      <option value="2020-11-12">2020-11-12 (2020)</option>
+      <option value="2021-11-15">2021-11-15 (2021)</option>
+      <option value="2022-11-10">2022-11-10 (2022)</option>
+      <option value="2023-11-18" selected>2023-11-18 (2023)</option>
+      <option value="2024-11-14">2024-11-14 (2024)</option>
+      <option value="2025-11-11">2025-11-11 (2025)</option>
+    </select>
+    <span class="muted-text">to</span>
+    <select id="endDateSelect" class="select-control mono" aria-label="End baseline date">
+      <option value="2023-11-18">2023-11-18 (2023)</option>
+      <option value="2024-11-14">2024-11-14 (2024)</option>
+      <option value="2025-11-11">2025-11-11 (2025)</option>
+      <option value="2026-11-07" selected>2026-11-07 (2026)</option>
+    </select>
+  </div>
+  <div class="toolbar-right">
+    <button type="button" class="btn btn-outline" id="openUploadNdviBtn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <span>Sentinel-2 GeoTIFF NDVI</span>
+    </button>
+    <button type="button" class="btn btn-primary-blue" id="analyzeChangesBtn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      <span>Analyze Changes</span>
+    </button>
+  </div>
+</section>
+
+<!-- Side-by-Side Maps + Change Summary -->
+<section class="change-compare-grid">
+  <article class="panel compare-map-card">
+    <div class="compare-map-header">
+      <strong class="compare-title">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span id="leftMapLabel">Map View – 2023</span>
+      </strong>
+      <span class="muted-text mono" id="leftMapDate">2023-11-18</span>
+    </div>
+    <div class="map-wrapper map-wrapper-compare">
+      <div id="compareMapBefore" class="leaflet-host"></div>
+      <div class="map-float-controls">
+        <button type="button" class="map-ctrl-btn" data-zoom="before-in">+</button>
+        <button type="button" class="map-ctrl-btn" data-zoom="before-out">&minus;</button>
+        <button type="button" class="map-ctrl-btn" data-zoom="before-reset">&#8635;</button>
+      </div>
+      <button type="button" class="map-layers-btn map-layers-btn-top" id="toggleBeforeLayerBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        <span>Layers</span>
+      </button>
+    </div>
+  </article>
+
+  <div class="compare-arrow" aria-hidden="true">&rarr;</div>
+
+  <article class="panel compare-map-card">
+    <div class="compare-map-header">
+      <strong class="compare-title">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span id="rightMapLabel">Map View – 2026</span>
+      </strong>
+      <span class="muted-text mono" id="rightMapDate">2026-11-07</span>
+    </div>
+    <div class="map-wrapper map-wrapper-compare">
+      <div id="compareMapAfter" class="leaflet-host"></div>
+      <div class="map-float-controls">
+        <button type="button" class="map-ctrl-btn" data-zoom="after-in">+</button>
+        <button type="button" class="map-ctrl-btn" data-zoom="after-out">&minus;</button>
+        <button type="button" class="map-ctrl-btn" data-zoom="after-reset">&#8635;</button>
+      </div>
+      <button type="button" class="map-layers-btn map-layers-btn-top" id="toggleAfterLayerBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        <span>Layers</span>
+      </button>
+    </div>
+  </article>
+
+  <article class="panel change-summary-card">
+    <h2 class="panel-title">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0B4F32" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>Change Summary</span>
+    </h2>
+    <div class="change-big-pct mono" id="changeBigPct">+4.9% ↗</div>
+    <div class="muted-text mb-4">Mangrove Area Change</div>
+
+    <div class="change-stat-row">
+      <div class="mini-icon mini-icon-red">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+      </div>
+      <div>
+        <strong class="mono" id="changeAreaLost">-2.07 km²</strong>
+        <span class="muted-text">Area Lost</span>
+      </div>
+    </div>
+
+    <div class="change-stat-row">
+      <div class="mini-icon mini-icon-green">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/></svg>
+      </div>
+      <div>
+        <strong class="mono" id="changeAreaGained">+5.16 km²</strong>
+        <span class="muted-text">Area Gained</span>
+      </div>
+    </div>
+
+    <div class="change-stat-row">
+      <div class="mini-icon mini-icon-blue">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div>
+        <strong class="mono" id="changeStableArea">61.62 km²</strong>
+        <span class="muted-text">Stable Mangroves</span>
+      </div>
+    </div>
+
+    <hr class="hairline" />
+
+    <div class="legend-stack">
+      <div class="legend-item"><span class="legend-dot dot-teal"></span><span>Mangroves (No Change)</span></div>
+      <div class="legend-item"><span class="legend-dot dot-red"></span><span>Mangrove Loss</span></div>
+      <div class="legend-item"><span class="legend-dot dot-green"></span><span>Mangrove Gain</span></div>
+    </div>
+  </article>
+</section>
+
+<!-- Bottom 3 Cards: Key Insights | Trend Over Time | Let's protect our mangroves -->
+<section class="change-bottom-grid">
+  <article class="panel">
+    <h2 class="panel-title">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.3 1 2.3h6c0-1 .3-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>
+      <span>Key Insights</span>
+    </h2>
+    <ul class="bullet-list" id="changeInsightsList">
+      <li>Reference mangrove cover increased by +5.0% between 2023 (2023-11-18) and 2026 (2026-11-07).</li>
+      <li>Primary canopy loss (0.79 km²) is concentrated along Northern Creek (Airoli) and Central Creek (Kanjurmarg–Vikhroli).</li>
+      <li>Net recovery of +5.16 km² observed in interior sanctuary mudflats; continued edge protection is advised.</li>
+    </ul>
+  </article>
+
+  <article class="panel">
+    <h2 class="panel-title">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0B4F32" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+      <span>Trend Over Time</span>
+    </h2>
+    <div class="chart-box chart-box-small">
+      <canvas id="changeTrendChart"></canvas>
+    </div>
+  </article>
+
+  <article class="panel cta-panel">
+    <div>
+      <h2 class="panel-title">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/></svg>
+        <span>Let’s protect our mangroves!</span>
+      </h2>
+      <p class="muted-text mt-2">Together we can restore and conserve these vital coastal ecosystems using sector-level vulnerability and canopy-loss priority data.</p>
+    </div>
+    <button type="button" class="btn btn-primary-green btn-block" id="openRestorationModalBtn">View Restoration Plan &rarr;</button>
+  </article>
+</section>
+
+<!-- NDVI Upload Modal -->
+<div class="modal-backdrop" id="uploadNdviModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="uploadNdviTitle">
+    <div class="modal-header">
+      <div>
+        <h3 id="uploadNdviTitle">Sentinel-2 GeoTIFF / NDVI Analysis</h3>
+        <p class="muted-text">Upload a GeoTIFF (.tif/.tiff) or sampled NDVI/band file (.csv, .json)</p>
+      </div>
+      <button type="button" class="icon-close" data-close-modal="uploadNdviModal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <form id="ndviUploadForm" class="upload-form">
+        <input type="file" id="ndviFileInput" accept=".tif,.tiff,.csv,.json" class="file-input" required />
+        <p class="muted-text small">CSV/JSON expects either <code>ndvi</code> or <code>nir</code> and <code>red</code> columns. Missing values are excluded and never treated as zero.</p>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary-blue">Upload &amp; Analyze</button>
+        </div>
+      </form>
+      <div id="ndviUploadResult" class="upload-result" hidden></div>
+    </div>
+  </div>
+</div>
+
+<!-- Restoration Plan Modal -->
+<div class="modal-backdrop" id="restorationModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="restorationTitle">
+    <div class="modal-header">
+      <div>
+        <h3 id="restorationTitle">Thane Creek Restoration Plan</h3>
+        <p class="muted-text">Sector-level conservation &amp; replanting priorities from SQLite baseline analysis</p>
+      </div>
+      <button type="button" class="icon-close" data-close-modal="restorationModal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <ul class="check-list">
+        <li><strong>Priority 1 — Northern Creek (Airoli / Mulund Marsh):</strong> Reinforce CRZ buffer fencing along 0.78 km² high-risk loss corridor and patrol dumping hotspots.</li>
+        <li><strong>Priority 2 — Central Creek (Kanjurmarg–Vikhroli):</strong> Monitor edge encroachment and restore tidal flushing to stressed mudflats (0.78 km² decline).</li>
+        <li><strong>Priority 3 — Rabale / Ghansoli Fringe:</strong> Conduct field verification for 0.29 km² encroachment watch before monsoon planting window.</li>
+        <li><strong>Priority 4 — Sanctuary Core &amp; Southern Estuary:</strong> Protect +5.16 km² recovering mudflats and support native <em>Avicennia marina</em> regeneration.</li>
+      </ul>
+      <div class="modal-actions">
+        <a class="btn btn-primary-green" href="/api/reports/export?format=html" download>Download Full Report</a>
+        <a class="btn btn-outline" href="/alerts-verification">Review Flagged Alerts &rarr;</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/map.js"></script>
+<script src="/static/js/change_detection.js"></script>
+{% endblock %}

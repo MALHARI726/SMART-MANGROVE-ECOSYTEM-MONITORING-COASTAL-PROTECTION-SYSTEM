@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Smart Mangrove Monitoring{% endblock %}
+
+{% block content %}
+<!-- Top 4 KPI Statistic Cards -->
+<section class="kpi-grid" aria-label="Key environmental indicators">
+  <article class="kpi-card">
+    <div class="kpi-icon kpi-icon-green" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+    </div>
+    <div class="kpi-content">
+      <div class="kpi-label">Total Mangrove Coverage</div>
+      <div class="kpi-value mono"><span id="kpiTotalCoverage">67.1</span> <span class="kpi-unit">km²</span></div>
+      <div class="kpi-delta positive mono" id="kpiCoverageDelta">&#9650; +2.4% vs prev year</div>
+    </div>
+  </article>
+
+  <article class="kpi-card">
+    <div class="kpi-icon kpi-icon-red" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+    </div>
+    <div class="kpi-content">
+      <div class="kpi-label">Mangrove Loss</div>
+      <div class="kpi-value kpi-value-red mono"><span id="kpiLoss">2.07</span> <span class="kpi-unit">km²</span></div>
+      <div class="kpi-delta danger mono" id="kpiLossPeriod">2023-2026 period</div>
+    </div>
+  </article>
+
+  <article class="kpi-card">
+    <div class="kpi-icon kpi-icon-blue" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg>
+    </div>
+    <div class="kpi-content">
+      <div class="kpi-label">Mangrove Gain</div>
+      <div class="kpi-value mono">+<span id="kpiGain">5.16</span> <span class="kpi-unit">km²</span></div>
+      <div class="kpi-delta positive mono" id="kpiGainNet">&#9650; Net: +4.8%</div>
+    </div>
+  </article>
+
+  <article class="kpi-card kpi-card-protection">
+    <div class="kpi-icon kpi-icon-purple" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    </div>
+    <div class="kpi-content">
+      <div class="kpi-label">Coastal Protection</div>
+      <div class="kpi-value mono"><span id="kpiProtection">95.1%</span></div>
+      <div class="kpi-sub mono"><span id="kpiMonitored">69.4</span> km² monitored</div>
+    </div>
+    <div class="protection-ring" aria-hidden="true">
+      <svg viewBox="0 0 48 48" width="52" height="52">
+        <circle cx="24" cy="24" r="19" fill="none" stroke="#E5F1EB" stroke-width="4.5"></circle>
+        <circle id="protectionRingArc" cx="24" cy="24" r="19" fill="none" stroke="#0B4F32" stroke-width="4.5" stroke-linecap="round"
+                stroke-dasharray="119.38" stroke-dashoffset="5.85" transform="rotate(-90 24 24)"></circle>
+      </svg>
+    </div>
+  </article>
+</section>
+
+<!-- Main Split: Live Mangrove Map + Coverage Trend -->
+<section class="dashboard-main-grid">
+  <article class="panel map-panel">
+    <div class="map-panel-header">
+      <div class="map-panel-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span>Live Mangrove Map</span>
+      </div>
+      <div class="map-header-actions">
+        <span class="live-badge" id="mapLiveBadge"><span class="live-dot"></span>Live</span>
+        <button type="button" class="circle-icon-btn" id="dashRecenterBtn" title="Reset map view">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="map-wrapper map-wrapper-dash">
+      <div id="liveMangroveMap" class="leaflet-host" aria-label="Interactive Thane Creek mangrove extent and risk map"></div>
+      <div class="map-float-controls">
+        <button type="button" class="map-ctrl-btn" id="dashZoomIn" aria-label="Zoom in">+</button>
+        <button type="button" class="map-ctrl-btn" id="dashZoomOut" aria-label="Zoom out">&minus;</button>
+        <button type="button" class="map-ctrl-btn" id="dashResetView" aria-label="Reset view">&#8635;</button>
+      </div>
+      <div class="map-layers-wrap">
+        <button type="button" class="map-layers-btn" id="dashLayersBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          <span>Layers</span>
+        </button>
+        <div class="layers-menu" id="dashLayersMenu" hidden>
+          <label><input type="checkbox" checked data-layer="cells" /> Risk Cells</label>
+          <label><input type="checkbox" checked data-layer="boundary" /> Sanctuary Boundary</label>
+          <label><input type="checkbox" checked data-layer="alerts" /> Alert Markers</label>
+          <label><input type="radio" name="dashBasemap" value="satellite" checked /> Satellite (Esri)</label>
+          <label><input type="radio" name="dashBasemap" value="street" /> Street Map (OSM)</label>
+        </div>
+      </div>
+      <div class="map-legend">
+        <div class="legend-item"><span class="legend-dot dot-red"></span><span>High Risk</span></div>
+        <div class="legend-item"><span class="legend-dot dot-amber"></span><span>Medium Risk</span></div>
+        <div class="legend-item"><span class="legend-dot dot-green"></span><span>Mangrove Extent / Low Risk</span></div>
+      </div>
+    </div>
+  </article>
+
+  <article class="panel trend-panel">
+    <div class="panel-header-row">
+      <h2 class="panel-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B4F32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        <span>Mangrove Coverage Trend</span>
+      </h2>
+      <a href="/change-detection" class="btn btn-outline btn-sm">Analyze &rarr;</a>
+    </div>
+
+    <div class="chart-box chart-box-trend">
+      <canvas id="coverageTrendChart"></canvas>
+    </div>
+
+    <div class="telemetry-grid">
+      <div class="telemetry-tile">
+        <span class="telemetry-label">Temp</span>
+        <span class="telemetry-value mono" id="envTemp">20.5 °C</span>
+      </div>
+      <div class="telemetry-tile">
+        <span class="telemetry-label">Sea Level</span>
+        <span class="telemetry-value mono" id="envSeaLevel">0.82 m</span>
+      </div>
+      <div class="telemetry-tile">
+        <span class="telemetry-label">Rain</span>
+        <span class="telemetry-value mono" id="envRain">0 mm</span>
+      </div>
+    </div>
+
+    <div class="source-footer">
+      <span class="source-status-line" id="envSourceLine">Open-Meteo: Reference Baseline &middot; Marine: Reference Baseline &middot; Copernicus: Baseline</span>
+      <button type="button" class="refresh-link" id="refreshEnvBtn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        <span>Refresh</span>
+      </button>
+    </div>
+  </article>
+</section>
+
+<!-- Bottom 3 Cards: Change Summary | Recent Alerts | Recommendations -->
+<section class="dashboard-bottom-grid">
+  <article class="panel">
+    <div class="panel-header-row">
+      <h2 class="panel-title">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0B4F32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+        <span>Change Summary</span>
+      </h2>
+      <span class="net-tag mono">Net +4.8%</span>
+    </div>
+    <div class="donut-split">
+      <div class="donut-canvas-wrap">
+        <canvas id="dashSummaryDonut"></canvas>
+        <div class="donut-center">
+          <strong class="mono">67.1</strong>
+          <span>Total Coverage</span>
+        </div>
+      </div>
+      <div class="donut-legend">
+        <div class="donut-legend-row">
+          <span class="legend-label"><span class="legend-dot dot-red"></span>Lost Area</span>
+          <strong class="mono">2.07 km² &nbsp;(3%)</strong>
+        </div>
+        <div class="donut-legend-row">
+          <span class="legend-label"><span class="legend-dot dot-green"></span>Gained Area</span>
+          <strong class="mono">5.16 km² &nbsp;(7.5%)</strong>
+        </div>
+        <div class="donut-legend-row">
+          <span class="legend-label"><span class="legend-dot dot-blue"></span>Stable Area</span>
+          <strong class="mono">61.62 km² (89.5%)</strong>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-header-row">
+      <h2 class="panel-title">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0B4F32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>Recent Alerts</span>
+      </h2>
+      <a href="/alerts-verification" class="btn btn-outline btn-sm">View All &rarr;</a>
+    </div>
+    <div class="recent-alerts-list" id="recentAlertsList">
+      <div class="alert-row-skeleton">Loading alerts...</div>
+    </div>
+  </article>
+
+  <article class="panel rec-panel">
+    <div class="panel-header-row">
+      <h2 class="panel-title">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.3 1 2.3h6c0-1 .3-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>
+        <span>Recommendations</span>
+      </h2>
+    </div>
+    <div class="segmented-tabs" role="tablist" aria-label="Recommendation audience">
+      <button type="button" class="seg-tab active" data-rec-tab="prevention" role="tab" aria-selected="true">Prevention</button>
+      <button type="button" class="seg-tab" data-rec-tab="officer" role="tab" aria-selected="false">Forest Officer</button>
+      <button type="button" class="seg-tab" data-rec-tab="individual" role="tab" aria-selected="false">Individual</button>
+    </div>
+    <ul class="check-list" id="recList">
+      <li>Monitor high-risk creek edges regularly.</li>
+      <li>Protect urban-adjacent mangrove buffers.</li>
+      <li>Replant native mangroves in degraded mudflats.</li>
+    </ul>
+    <a href="/vulnerability-map" class="btn btn-primary-green btn-block">View Vulnerability Map &rarr;</a>
+  </article>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/map.js"></script>
+<script src="/static/js/dashboard.js"></script>
+{% endblock %}

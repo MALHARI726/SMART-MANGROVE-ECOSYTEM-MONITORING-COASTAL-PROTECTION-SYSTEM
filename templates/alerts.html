@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}Alerts &amp; Verification — Smart Mangrove Monitoring{% endblock %}
+
+{% block content %}
+<section class="page-intro">
+  <div class="page-intro-icon icon-mint" aria-hidden="true">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+  </div>
+  <div>
+    <h1>Alerts &amp; Verification</h1>
+    <p>Monitor detected changes and verify potential coastal mangrove threats.</p>
+  </div>
+</section>
+
+<section class="alerts-split-grid">
+  <!-- Left Column: Alerts List -->
+  <article class="panel alerts-list-panel">
+    <div class="panel-header-row">
+      <div class="title-with-sub">
+        <span class="mini-icon mini-icon-red">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+        </span>
+        <div>
+          <h2 class="panel-title">Alerts</h2>
+          <p class="muted-text small">Recent alerts and their status</p>
+        </div>
+      </div>
+      <select id="alertFilterSelect" class="select-control" aria-label="Filter alerts">
+        <option value="all">All Alerts</option>
+        <option value="status:Pending">Pending</option>
+        <option value="status:Verified">Verified</option>
+        <option value="status:Rejected">Rejected</option>
+        <option value="severity:High">High Severity</option>
+        <option value="severity:Medium">Medium Severity</option>
+        <option value="severity:Low">Low Severity</option>
+      </select>
+    </div>
+
+    <div class="alerts-stack" id="alertsListContainer">
+      <div class="alert-row-skeleton">Loading alerts from SQLite...</div>
+    </div>
+
+    <div class="alerts-panel-footer">
+      <button type="button" class="text-link-btn" id="viewAllAlertsModalBtn">View All Alerts &rarr;</button>
+    </div>
+  </article>
+
+  <!-- Right Column: Alert Verification Detail -->
+  <article class="panel verification-panel">
+    <div class="panel-header-row">
+      <div class="title-with-sub">
+        <span class="mini-icon mini-icon-green">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </span>
+        <div>
+          <h2 class="panel-title">Alert Verification</h2>
+          <p class="muted-text small">Confirm and validate detected changes</p>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary-blue" id="verifyAllBtn">
+        <span>&#10003; Verify All</span>
+      </button>
+    </div>
+
+    <div class="mini-compare-grid">
+      <div class="mini-map-card">
+        <div class="mini-map-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Before (2023)</span>
+        </div>
+        <div class="mini-map-wrap">
+          <div id="verifyMapBefore" class="leaflet-host"></div>
+          <div class="map-float-controls map-float-controls-sm">
+            <button type="button" class="map-ctrl-btn" id="verifyBeforeIn">+</button>
+            <button type="button" class="map-ctrl-btn" id="verifyBeforeOut">&minus;</button>
+            <button type="button" class="map-ctrl-btn" id="verifyBeforeReset">&#8635;</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="compare-arrow" aria-hidden="true">&rarr;</div>
+
+      <div class="mini-map-card">
+        <div class="mini-map-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>After (2026)</span>
+        </div>
+        <div class="mini-map-wrap">
+          <div id="verifyMapAfter" class="leaflet-host"></div>
+          <div class="map-float-controls map-float-controls-sm">
+            <button type="button" class="map-ctrl-btn" id="verifyAfterIn">+</button>
+            <button type="button" class="map-ctrl-btn" id="verifyAfterOut">&minus;</button>
+            <button type="button" class="map-ctrl-btn" id="verifyAfterReset">&#8635;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="verify-meta-grid">
+      <div class="sub-card">
+        <h3>Change Details</h3>
+        <dl class="detail-list">
+          <div><dt>Area of Change</dt><dd class="mono" id="detailArea">0.78 km²</dd></div>
+          <div><dt>Change Type</dt><dd id="detailType">Mangrove Loss</dd></div>
+          <div><dt>Confidence</dt><dd class="mono" id="detailConfidence">93.7%</dd></div>
+        </dl>
+        <p class="muted-text small mt-3" id="detailDescription">Select an alert to inspect satellite evidence and verification history.</p>
+      </div>
+
+      <div class="sub-card status-card">
+        <h3><span class="status-card-check">&#10003;</span> Verification Status</h3>
+        <div class="status-badge-lg status-verified" id="detailStatusBadge">&#10003; Verified</div>
+        <p class="muted-text small text-center" id="detailStatusMeta">Confirmed by Coastal Analyst on 2026-11-09</p>
+        <div class="verify-actions">
+          <button type="button" class="btn btn-primary-green" id="verifySingleBtn">Verify</button>
+          <button type="button" class="btn btn-outline-red" id="rejectSingleBtn">&otimes; Reject</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-card notes-card">
+      <label for="alertNotesInput" class="notes-heading">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>Notes</span>
+      </label>
+      <textarea id="alertNotesInput" class="notes-textarea" rows="3" placeholder="Add field verification comments or reviewer notes..."></textarea>
+      <div class="notes-footer">
+        <button type="button" class="btn btn-primary-blue" id="saveNoteBtn">Save Note</button>
+      </div>
+    </div>
+  </article>
+</section>
+
+<!-- All Alerts Table Modal -->
+<div class="modal-backdrop" id="allAlertsModal" hidden>
+  <div class="modal-card modal-card-wide" role="dialog" aria-modal="true" aria-labelledby="allAlertsTitle">
+    <div class="modal-header">
+      <div>
+        <h3 id="allAlertsTitle">All Thane Creek Alerts</h3>
+        <p class="muted-text">Complete environmental alert registry stored in SQLite</p>
+      </div>
+      <div class="modal-header-right">
+        <a class="btn btn-outline btn-sm" href="/api/reports/export?format=csv" download>Export CSV</a>
+        <button type="button" class="icon-close" data-close-modal="allAlertsModal">&times;</button>
+      </div>
+    </div>
+    <div class="modal-body table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Code</th><th>Title</th><th>Sector</th><th>Severity</th><th>Status</th><th class="num">Area (km²)</th><th>Date</th><th>Notes</th>
+          </tr>
+        </thead>
+        <tbody id="allAlertsTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/map.js"></script>
+<script src="/static/js/alerts.js"></script>
+<script src="/static/js/verification.js"></script>
+{% endblock %}
