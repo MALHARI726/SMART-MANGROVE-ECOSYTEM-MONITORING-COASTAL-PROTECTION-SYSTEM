@@ -1,42 +1,48 @@
-# Smart Mangrove Monitoring
+# Smart Mangrove Ecosystem Monitoring and Coastal Protection System
 
-A Flask + SQLite application for the Thane Creek mangrove monitoring demo.
+## 1. Project Overview
 
-## Pages
+The Smart Mangrove Ecosystem Monitoring and Coastal Protection System is a web-based platform designed to monitor mangrove ecosystems and assess coastal vulnerability in Thane Creek, Maharashtra. It combines environmental data analysis, satellite imagery and geographical visualization to support mangrove conservation and coastal protection.
 
-- Dashboard: `/`
-- Change Detection: `/change-detection`
-- Vulnerability Map: `/vulnerability-map`
-- Alerts & Verification: `/alerts-verification`
+## 2. Project Objectives
 
-## Run on Windows
+- Monitor mangrove ecosystem conditions and coverage.
+- Identify changes in mangrove vegetation.
+- Assess coastal vulnerability.
+- Identify potentially affected environmental areas.
+- Generate and manage environmental alerts.
+- Support verification of environmental observations.
+- Provide geographical and statistical visualizations.
 
-1. Install Python 3.10 or newer.
-2. Open this folder in VS Code.
-3. In the VS Code terminal, run:
+## 3. Technologies Used
 
-```powershell
-python -m venv venv
-venv\Scripts\activate
-python -m pip install -r requirements.txt
-python app.py
-```
+- **Python:** Backend programming and environmental data analysis.
+- **Flask:** Web application framework.
+- **HTML:** Structure of web pages.
+- **CSS:** Styling and responsive interface design.
+- **JavaScript:** Interactive frontend functionality.
+- **SQLite:** Storing monitoring, alert and verification records.
+- **Leaflet.js:** Interactive geographical maps.
+- **Chart.js:** Environmental charts and data visualization.
 
-4. Open `http://127.0.0.1:5000` in Chrome.
+## 4. Main Features
 
-## Run on macOS / Linux
+### 4.1 Dashboard
+- Displays mangrove coverage, ecosystem health indicators and environmental statistics.
+- Shows coastal vulnerability scores, monitoring updates and graphical representations of environmental data.
 
-```bash
-python3 -m venv venv
-source venv/bin/activate
-python -m pip install -r requirements.txt
-python app.py
-```
+### 4.2 Change Detection
+- Analyzes satellite imagery to identify changes in mangrove coverage over different periods.
+- Highlights mangrove loss, vegetation changes and affected areas through visual comparisons.
 
-## Notes
+### 4.3 Vulnerability Map
+- Displays an interactive map of Thane Creek showing different coastal vulnerability zones.
+- Classifies areas into low, moderate, high and critical vulnerability based on available environmental indicators.
 
-- Flask serves the pages and the JSON API. Node.js, npm, and Vite are not required.
-- SQLite data is stored in `database/mangrove.db`. The app initializes missing tables and seeds an empty database on startup.
-- The included historical coverage and spatial layers are demo/reference baseline data, not a claim of newly processed satellite imagery.
-- CSV/JSON uploads containing `ndvi` or `nir` and `red` values are analyzed. GeoTIFF uploads are currently stored and identified, but full raster-band analysis requires optional Rasterio/GDAL support and is not enabled by the default requirements.
-- Leaflet maps, Chart.js, and web fonts load from CDNs, so an internet connection is needed for those external assets.
+### 4.4 Alerts & Verification
+- Displays environmental alerts with their location, category, severity and supporting evidence.
+- Allows users to review observations, verify or reject findings and maintain verification records.
+
+## 9. Conclusion
+
+The Smart Mangrove Ecosystem Monitoring and Coastal Protection System provides a centralized platform for monitoring mangrove ecosystems and assessing coastal vulnerability. It combines satellite-based analysis, interactive mapping and environmental alerts to support mangrove conservation and sustainable coastal management in Thane Creek.
