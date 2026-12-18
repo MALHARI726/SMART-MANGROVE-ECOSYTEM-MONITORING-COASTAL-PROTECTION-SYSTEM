@@ -1,0 +1,6 @@
+Alert Code,Title,Severity,Status,Sector,Location,Area Lost (km2),Change Type,Confidence (%),Detected Date,Reviewed By,Reviewed Date,Notes,Data Source
+ALERT-001,Localized Mangrove Vegetation Decline,High,Verified,Northern Creek,Airoli / Mulund Marsh,0.78,Mangrove Loss,93.7,2026-11-07,Coastal Analyst,2026-11-09,Confirmed canopy loss along creek edge.,Copernicus Sentinel-2 Reference Baseline
+ALERT-002,Localized Mangrove Vegetation Decline,High,Pending,Central Creek,Kanjurmarg / Vikhroli West,0.78,Mangrove Loss,91.4,2026-11-07,,,,Copernicus Sentinel-2 Reference Baseline
+ALERT-003,Creek Edge Encroachment Watch,High,Pending,Northern Creek,Rabale / Ghansoli Eastern Fringe,0.29,Encroachment Watch,88.2,2026-11-05,,,,Copernicus Sentinel-2 Reference Baseline
+ALERT-004,Localized Mangrove Vegetation Decline,Medium,Pending,Southern Creek,Nerul / Belapur Estuary,0.22,Mangrove Loss,79.6,2026-11-07,,,,Copernicus Sentinel-2 Reference Baseline
+ALERT-005,Localized Mangrove Vegetation Decline,Low,Pending,Central Creek,Thane Creek Flamingo Sanctuary Core (Vikhroli),0.16,Canopy Stress,68.5,2026-11-07,,,,Copernicus Sentinel-2 Reference Baseline
