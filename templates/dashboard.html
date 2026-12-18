@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Smart Mangrove Monitoring{% endblock %}
+{% block content %}
+<div class="page-stack">
+  <div>
+    <h1 class="page-title font-display">Thane Creek Dashboard</h1>
+    <p class="page-subtitle">Live mangrove cover, changes, and coastal risk overview.</p>
+  </div>
+
+  <!-- 4 Stat Cards -->
+  <div class="kpi-grid">
+    <div class="gis-card kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">Total Mangrove Coverage</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00D6A0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+      </div>
+      <div class="kpi-value font-mono-tabular text-white" id="kpiTotalCoverage">Unavailable</div>
+      <div class="kpi-meta font-mono-tabular" id="kpiLatestDate">No satellite data</div>
+    </div>
+
+    <div class="gis-card kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">Mangrove Loss</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF4655" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg>
+      </div>
+      <div class="kpi-value font-mono-tabular text-red" id="kpiLossArea">Unavailable</div>
+      <div class="kpi-meta font-mono-tabular" id="kpiLossPeriod">Not analysed</div>
+    </div>
+
+    <div class="gis-card kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">Mangrove Gain</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22D875" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+      </div>
+      <div class="kpi-value font-mono-tabular text-green" id="kpiGainArea">Unavailable</div>
+      <div class="kpi-meta font-mono-tabular" id="kpiPctChange">Not analysed</div>
+    </div>
+
+    <div class="gis-card kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-label">High Vulnerability Area</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFC83D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+      </div>
+      <div class="kpi-value font-mono-tabular text-yellow" id="kpiHighRisk">Unavailable</div>
+      <div class="kpi-meta font-mono-tabular" id="kpiTotalAnalysed">Not analysed</div>
+    </div>
+  </div>
+
+  <!-- Map + Summary Column -->
+  <div class="grid-12 xl-split">
+    <div class="xl-col-8 gis-card map-card">
+      <div class="map-card-header">
+        <div class="map-header-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00D9FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+          <h2 class="card-title font-display">Mangrove Monitoring Map</h2>
+        </div>
+        <button type="button" id="btnRecenterDashboard" class="icon-btn" title="Recenter map">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <div class="map-frame-420">
+        <div id="dashboardMap" class="leaflet-box"></div>
+      </div>
+    </div>
+
+    <div class="xl-col-4" style="display: flex; flex-direction: column; gap: 20px;">
+      <div class="gis-card" style="padding: 20px; flex: 1;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+          <h2 class="card-title font-display">Change Summary</h2>
+          <a href="{{ url_for('change_detection.change_detection_page') }}" class="text-link-cyan">
+            <span>Details</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+        </div>
+        <div id="changeSummaryBox">
+          <p style="font-size: 12px; color: #A9BED4;">No change data yet.</p>
+        </div>
+      </div>
+
+      <div class="gis-card" style="padding: 20px;">
+        <h2 class="card-title font-display" style="margin-bottom: 12px;">Coastal Conditions</h2>
+        <div class="grid-3" style="font-size: 12px;">
+          <div class="sub-tile">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFC83D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 4px;"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>
+            <div class="text-muted">Temp</div>
+            <div class="font-mono-tabular" style="font-weight: 600;" id="envTemp">-- °C</div>
+          </div>
+          <div class="sub-tile">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00D9FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 4px;"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></svg>
+            <div class="text-muted">Sea Level</div>
+            <div class="font-mono-tabular" style="font-weight: 600;" id="envSeaLevel">-- m</div>
+          </div>
+          <div class="sub-tile">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00D6A0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 4px;"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg>
+            <div class="text-muted">Rain</div>
+            <div class="font-mono-tabular" style="font-weight: 600;" id="envRain">-- mm</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Row: Coverage Chart + Recent Alerts + Recommendations -->
+  <div class="grid-12 lg-split">
+    <div class="lg-col-5 gis-card" style="padding: 20px;">
+      <h2 class="card-title font-display" style="margin-bottom: 12px;">Mangrove Coverage (km&sup2;)</h2>
+      {% include "components/trend_chart.html" %}
+    </div>
+
+    <div class="lg-col-4 gis-card" style="padding: 20px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+        <h2 class="card-title font-display">Recent Alerts</h2>
+        <a href="{{ url_for('alerts.alerts_verification_page') }}" class="text-link-cyan">
+          <span>View All</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+      </div>
+      <div id="recentAlertsList" style="display: flex; flex-direction: column; gap: 8px;">
+        <p style="font-size: 12px; color: #A9BED4;">No alerts detected.</p>
+      </div>
+    </div>
+
+    <div class="lg-col-3 gis-card" style="padding: 20px; display: flex; flex-direction: column; justify-content: space-between;">
+      <div>
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00D6A0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg>
+          <h2 class="card-title font-display">Recommendations</h2>
+        </div>
+        <ul id="dashboardRecommendations" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #A9BED4;">
+          <li>&bull; Monitor high-risk creek edges regularly.</li>
+          <li>&bull; Protect urban-adjacent mangrove buffers.</li>
+          <li>&bull; Replant native mangroves in degraded mudflats.</li>
+        </ul>
+      </div>
+      <a href="{{ url_for('vulnerability.vulnerability_page') }}" class="btn-cta-teal" style="margin-top: 16px;">
+        <span>View Risk Map</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

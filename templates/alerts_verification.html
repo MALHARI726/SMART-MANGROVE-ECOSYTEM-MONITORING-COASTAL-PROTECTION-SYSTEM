@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Alerts &amp; Verification — Smart Mangrove Monitoring{% endblock %}
+{% block content %}
+<div class="page-stack-tight">
+  <div class="page-header-row">
+    <div class="header-circle lg cyan">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+    </div>
+    <div>
+      <h1 class="page-title font-display">Alerts &amp; Verification</h1>
+      <p class="page-subtitle">Monitor suspicious changes and verify potential threats</p>
+    </div>
+  </div>
+
+  <div class="grid-12 xl-split">
+    <!-- LEFT CARD: Alerts -->
+    <div class="xl-col-5 gis-card" style="padding: 20px; display: flex; flex-direction: column; justify-content: space-between;">
+      <div>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <div class="header-circle red-sm">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            </div>
+            <div>
+              <h2 class="font-display" style="font-weight: 700; font-size: 16px; color: #F5F8FF;">Alerts</h2>
+              <p style="font-size: 12px; color: #A9BED4;">Recent alerts and their status</p>
+            </div>
+          </div>
+
+          <select id="alertFilterSelect" aria-label="Filter alerts" class="gis-select">
+            <option value="All">All Alerts</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+            <option value="Pending">Pending</option>
+            <option value="Under Review">Under Review</option>
+            <option value="Verified">Verified</option>
+          </select>
+        </div>
+
+        <div id="alertsListContainer" class="alerts-scroll"></div>
+      </div>
+
+      <div style="padding-top: 12px; margin-top: 12px; border-top: 1px solid rgba(21, 53, 84, 0.6);">
+        <button id="btnViewAllAlerts" type="button" class="text-link-cyan">
+          <span>View All Alerts</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- RIGHT CARD: Verification -->
+    <div class="xl-col-7 gis-card" style="padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div class="header-circle green-sm">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <div>
+            <h2 class="font-display" style="font-weight: 700; font-size: 16px; color: #F5F8FF;">Verification</h2>
+            <p style="font-size: 12px; color: #A9BED4;">Confirm and validate detected changes</p>
+          </div>
+        </div>
+
+        <button id="btnVerifyAll" type="button" class="btn-primary-blue">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          <span>Verify All</span>
+        </button>
+      </div>
+
+      <div id="verificationDetailBody" style="display: flex; flex-direction: column; gap: 16px;">
+        <!-- Before / After Satellite Panels with Arrow -->
+        <div class="compare-grid sm-arrow">
+          <div class="sub-panel" style="padding: 12px;">
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: #F5F8FF; margin-bottom: 8px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00D9FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+              <span id="beforeLabel">Before</span>
+            </div>
+            <div class="sat-frame-verify">
+              <img id="verifyBeforeImg" alt="Before satellite image" />
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: center;">
+            <div class="arrow-circle-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </div>
+          </div>
+
+          <div class="sub-panel" style="padding: 12px;">
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: #F5F8FF; margin-bottom: 8px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00D9FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+              <span id="afterLabel">After</span>
+            </div>
+            <div class="sat-frame-verify">
+              <img id="verifyAfterImg" alt="After satellite image" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Change Details + Verification Status -->
+        <div class="grid-2">
+          <div class="sub-panel">
+            <div style="font-size: 14px; font-weight: 600; color: #F5F8FF; margin-bottom: 12px;">Change Details</div>
+            <div id="changeDetailsBox" style="display: flex; flex-direction: column; gap: 8px; font-size: 12px;">
+              <span class="text-muted">Select an alert to inspect details.</span>
+            </div>
+          </div>
+
+          <div class="sub-panel" style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px;">
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #F5F8FF;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00D6A0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+              <span>Verification Status</span>
+            </div>
+
+            <span id="verificationStatusPill" class="status-pill pending" style="padding: 4px 16px;">Pending</span>
+            <div id="verifiedMetaText" style="font-size: 11px; color: #A9BED4;">Awaiting review</div>
+
+            <div style="display: flex; align-items: center; gap: 8px; padding-top: 4px;">
+              <button id="btnMarkVerified" type="button" class="btn-verify-sm">Verify</button>
+              <button id="btnMarkRejected" type="button" class="btn-reject-sm">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
+                <span>Reject</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notes Card -->
+        <div class="sub-panel" style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: #F5F8FF;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00D9FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+            <span>Notes</span>
+          </div>
+          <div style="position: relative;">
+            <textarea id="verificationNotes" class="notes-textarea" rows="2" placeholder="Add verification note..."></textarea>
+            <button id="btnSaveNote" type="button" class="notes-save-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></svg>
+              <span>Save Note</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/alerts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/verification.js') }}"></script>
+{% endblock %}

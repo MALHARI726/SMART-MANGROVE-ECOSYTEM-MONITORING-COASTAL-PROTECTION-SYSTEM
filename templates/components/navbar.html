@@ -1,0 +1,61 @@
+<header class="top-navbar">
+  <div class="navbar-inner">
+    <a href="{{ url_for('dashboard.dashboard_page') }}" class="brand-link">
+      <div class="brand-icon-box">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0Z"/>
+          <path d="M7 16v6"/><path d="M13 19v3"/><path d="M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">Smart Mangrove Monitoring</div>
+        <div class="brand-subtitle">Protect &bull; Monitor &bull; Restore</div>
+      </div>
+    </a>
+
+    <nav class="nav-links-desktop" aria-label="Primary Navigation">
+      <a href="{{ url_for('dashboard.dashboard_page') }}" class="nav-link-item {% if active_page == 'dashboard' %}active{% endif %}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+        <span>Dashboard</span>
+        {% if active_page == 'dashboard' %}<span class="nav-active-bar" aria-hidden="true"></span>{% endif %}
+      </a>
+
+      <a href="{{ url_for('change_detection.change_detection_page') }}" class="nav-link-item {% if active_page == 'change_detection' %}active{% endif %}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg>
+        <span>Change Detection</span>
+        {% if active_page == 'change_detection' %}<span class="nav-active-bar" aria-hidden="true"></span>{% endif %}
+      </a>
+
+      <a href="{{ url_for('vulnerability.vulnerability_page') }}" class="nav-link-item {% if active_page == 'vulnerability' %}active{% endif %}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+        <span>Vulnerability Map</span>
+        {% if active_page == 'vulnerability' %}<span class="nav-active-bar" aria-hidden="true"></span>{% endif %}
+      </a>
+
+      <a href="{{ url_for('alerts.alerts_verification_page') }}" class="nav-link-item {% if active_page == 'alerts_verification' %}active{% endif %}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M22 8c0-2.3-.8-4.3-2-6"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/><path d="M4 2C2.8 3.7 2 5.7 2 8"/></svg>
+        <span>Alerts &amp; Verification</span>
+        {% if active_page == 'alerts_verification' %}<span class="nav-active-bar" aria-hidden="true"></span>{% endif %}
+      </a>
+    </nav>
+
+    <div class="nav-right">
+      <div class="nav-date-pill font-mono-tabular">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00D9FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+        <span id="currentDateLabel"></span>
+      </div>
+
+      <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle Menu">
+        <svg id="mobileMenuIconOpen" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+        <svg id="mobileMenuIconClose" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobileNavDrawer" class="mobile-nav-drawer">
+    <a href="{{ url_for('dashboard.dashboard_page') }}" class="mobile-nav-link {% if active_page == 'dashboard' %}active{% endif %}">Dashboard</a>
+    <a href="{{ url_for('change_detection.change_detection_page') }}" class="mobile-nav-link {% if active_page == 'change_detection' %}active{% endif %}">Change Detection</a>
+    <a href="{{ url_for('vulnerability.vulnerability_page') }}" class="mobile-nav-link {% if active_page == 'vulnerability' %}active{% endif %}">Vulnerability Map</a>
+    <a href="{{ url_for('alerts.alerts_verification_page') }}" class="mobile-nav-link {% if active_page == 'alerts_verification' %}active{% endif %}">Alerts &amp; Verification</a>
+  </div>
+</header>
