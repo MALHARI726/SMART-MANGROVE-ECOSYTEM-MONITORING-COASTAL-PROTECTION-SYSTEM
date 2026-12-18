@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+  <div style="width:40px;height:40px;border-radius:10px;border:1px solid #a7f3d0;background:#ecfdf5;color:#143e2b;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;">
+    ∿
+  </div>
+  <div>
+    <h2>Change Detection</h2>
+    <p class="kpi-sub">Track changes in mangrove coverage over time using satellite imagery · Thane Creek, Maharashtra</p>
+  </div>
+</div>
+
+<section class="cd-controls-bar">
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+    <label for="cd-time-period" style="font-size:13px;font-weight:600;color:#334155;">Time Period:</label>
+    <select id="cd-time-period" style="width:auto;min-width:155px;font-weight:600;">
+      <option value="2023-2025" selected>2023 – 2025</option>
+      <option value="2022-2024">2022 – 2024</option>
+      <option value="2021-2023">2021 – 2023</option>
+      <option value="2020-2024">2020 – 2024</option>
+      <option value="2021-2025">2021 – 2025</option>
+    </select>
+  </div>
+  <button type="button" id="btn-run-cd" class="btn btn-primary" style="padding:9px 16px;">
+    Analyze Changes
+  </button>
+</section>
+
+<div id="cd-status-alert" class="alert-box" style="display:none;"></div>
+
+<!-- Top Row: Side-by-Side Satellite Images + Change Summary -->
+<section class="cd-main-grid">
+  <div class="cd-maps-pair">
+    <div class="card" style="display:flex;flex-direction:column;">
+      <h3 id="cd-before-title" style="font-size:14px;margin-bottom:10px;">Satellite Image – 2023</h3>
+      <div id="cd-before-map" class="map-box" style="height:320px;background:#0d2818;"></div>
+    </div>
+
+    <div class="cd-arrow-wrap">
+      <div class="cd-arrow-circle" aria-hidden="true">→</div>
+    </div>
+
+    <div class="card" style="display:flex;flex-direction:column;">
+      <h3 id="cd-after-title" style="font-size:14px;margin-bottom:10px;">Satellite Image – 2025</h3>
+      <div id="cd-after-map" class="map-box" style="height:320px;background:#0d2818;"></div>
+    </div>
+  </div>
+
+  <aside class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+    <div>
+      <h3 style="font-size:14px;">Change Summary</h3>
+      <div style="margin-top:16px;">
+        <div id="cd-pct-headline" class="tabular" style="font-size:36px;font-weight:700;color:#dc2626;line-height:1.1;">-2.9% ↓</div>
+        <div class="kpi-sub" style="margin-top:4px;">Mangrove Area Change</div>
+      </div>
+
+      <hr style="border:none;border-top:1px solid #e2e8f0;margin:16px 0;" />
+
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:40px;height:40px;border-radius:8px;background:#ecfdf5;color:#15803d;display:flex;align-items:center;justify-content:center;font-size:18px;">🌳</div>
+          <div>
+            <div id="cd-area-lost" class="tabular" style="font-size:20px;font-weight:700;">-3.7 km²</div>
+            <div class="kpi-sub">Area Lost</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:40px;height:40px;border-radius:8px;background:#ecfdf5;color:#16a34a;display:flex;align-items:center;justify-content:center;font-size:18px;">🌱</div>
+          <div>
+            <div id="cd-area-gained" class="tabular" style="font-size:20px;font-weight:700;">1.1 km²</div>
+            <div class="kpi-sub">Area Gained</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <hr style="border:none;border-top:1px solid #e2e8f0;margin:16px 0;" />
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:12px;color:#334155;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="width:11px;height:11px;border-radius:999px;background:#10b981;display:inline-block;"></span>
+          <span>Mangroves (No Change)</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="width:11px;height:11px;border-radius:999px;background:#dc2626;display:inline-block;"></span>
+          <span>Mangrove Loss</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="width:11px;height:11px;border-radius:999px;background:#22c55e;display:inline-block;"></span>
+          <span>Mangrove Gain</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+</section>
+
+<!-- Bottom Row: Key Insights + Trend Over Time + Protection Callout -->
+<section class="cd-bottom-grid">
+  <div class="card">
+    <h3 style="font-size:14px;margin-bottom:12px;">Key Insights</h3>
+    <ul id="cd-insights-list" style="margin:0;padding-left:18px;font-size:12px;line-height:1.7;color:#334155;"></ul>
+  </div>
+
+  <div class="card" style="display:flex;flex-direction:column;">
+    <h3 style="font-size:14px;margin-bottom:12px;">Trend Over Time</h3>
+    <div style="height:185px;flex:1;">
+      <canvas id="cd-trend-chart"></canvas>
+    </div>
+  </div>
+
+  <div class="cd-cta-card">
+    <div style="width:44px;height:44px;border-radius:999px;background:#d1fae5;color:#143e2b;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:10px;">
+      🌱
+    </div>
+    <h3 style="font-size:16px;font-weight:700;color:#0f172a;">Let's protect our mangroves!</h3>
+    <p class="kpi-sub" style="margin-top:6px;max-width:250px;line-height:1.5;">
+      Together we can restore and conserve these vital ecosystems.
+    </p>
+    <a href="/alerts" class="btn btn-primary" style="margin-top:14px;text-decoration:none;">
+      View Protection Plan →
+    </a>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/change_detection.js') }}"></script>
+{% endblock %}
