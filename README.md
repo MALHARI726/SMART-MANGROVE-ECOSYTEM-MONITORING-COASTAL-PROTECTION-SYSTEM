@@ -1,46 +1,42 @@
-# Smart Mangrove Ecosystem Monitoring and Coastal Protection System
+# Smart Mangrove Monitoring
 
-A Python Flask + SQLite geospatial monitoring platform for **Thane Creek, Maharashtra, India**, processing real satellite imagery and environmental datasets.
+A Flask + SQLite application for the Thane Creek mangrove monitoring demo.
 
-## Tech Stack
-- **Backend**: Python 3, Flask, SQLite
-- **Geospatial & Reporting**: Rasterio, PyProj, NumPy, Pillow, ReportLab, Requests
-- **Frontend**: HTML5, CSS3, Vanilla JavaScript, Leaflet.js (Esri World Imagery), Chart.js
+## Pages
 
-## Real Data Sources
-- **Copernicus Sentinel-2 L2A** (Element84 Earth Search STAC & Cloud-Optimized GeoTIFFs: Red, Green, Blue, NIR, SCL)
-- **ESA WorldCover 10m v200/v100** (AWS Open Data tile `N18E072`)
-- **NASA Earthdata** (CMR Granule Catalog & NASA POWER Daily Climatology)
-- **Open-Meteo Marine & Atmospheric API** (Live coastal temperature, rainfall, wave height, sea level height)
-- **Global Mangrove Watch (v3.0)** (Probed live; displays `Data Unavailable` when live API is unreachable)
+- Dashboard: `/`
+- Change Detection: `/change-detection`
+- Vulnerability Map: `/vulnerability-map`
+- Alerts & Verification: `/alerts-verification`
 
-## Setup & Installation
+## Run on Windows
 
-### 1. Create a Virtual Environment
+1. Install Python 3.10 or newer.
+2. Open this folder in VS Code.
+3. In the VS Code terminal, run:
+
+```powershell
+python -m venv venv
+venv\Scripts\activate
+python -m pip install -r requirements.txt
+python app.py
+```
+
+4. Open `http://127.0.0.1:5000` in Chrome.
+
+## Run on macOS / Linux
+
 ```bash
-cd smart_mangrove_monitoring
 python3 -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+source venv/bin/activate
+python -m pip install -r requirements.txt
+python app.py
 ```
 
-### 2. Install Dependencies
-```bash
-pip install -r requirements.txt
-```
+## Notes
 
-### 3. Configure `.env`
-```bash
-cp .env.example .env
-# Edit .env to set SECRET_KEY and PORT (default 3000)
-```
-
-### 4. Initialize Database & Process Real Satellite Data
-```bash
-python3 -c "from services.bootstrap import ensure_initialized; ensure_initialized(process_all_years=True)"
-```
-
-### 5. Run the Flask Server
-```bash
-python3 app.py
-```
-Open `http://localhost:3000` in your browser.
+- Flask serves the pages and the JSON API. Node.js, npm, and Vite are not required.
+- SQLite data is stored in `database/mangrove.db`. The app initializes missing tables and seeds an empty database on startup.
+- The included historical coverage and spatial layers are demo/reference baseline data, not a claim of newly processed satellite imagery.
+- CSV/JSON uploads containing `ndvi` or `nir` and `red` values are analyzed. GeoTIFF uploads are currently stored and identified, but full raster-band analysis requires optional Rasterio/GDAL support and is not enabled by the default requirements.
+- Leaflet maps, Chart.js, and web fonts load from CDNs, so an internet connection is needed for those external assets.
